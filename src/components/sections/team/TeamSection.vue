@@ -94,18 +94,14 @@ useScrollScene((section) => {
     tl.fromTo(wedges,
       { scale: 0.04, autoAlpha: 0, svgOrigin: `${active.origin.x} ${active.origin.y}` },
       { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 1.12);
-    const groups = [
-      ['Brand Strategist', 'UI/UX Designer', 'Campaign Manager'],
-      ['Web Developer', 'AI Content Producer', 'Product Designer'],
-      ['Performance Marketer', 'Project Lead', 'Social Content Manager'],
-    ];
+    const groups = [['Md Ashfaq'], ['Claude AI']];
     groups.forEach((roles, column) => roles.forEach((role, row) => {
       const avatar = avatars.find((el) => el.dataset.role === role);
       if (avatar) tl.fromTo(avatar, { autoAlpha: 0, scale: 0.92 },
         { autoAlpha: 1, scale: 1, duration: 0.28, ease: 'power1.out' },
         1.2 + column * 0.36 + row * 0.1);
     }));
-    const pulse = root.querySelector('[data-role="Performance Marketer"] .members__pulse');
+    const pulse = root.querySelector('[data-role="Claude AI"] .members__pulse');
     if (pulse) {
       tl.fromTo(pulse, { autoAlpha: 0, scale: 1.02 },
         { autoAlpha: 0.6, scale: 1.08, duration: 0.18, ease: 'none' }, 5.2)
@@ -237,7 +233,7 @@ useScrollScene((section) => {
   }
 
   .team__diagram {
-    height: calc(476 * var(--u));
+    height: calc(500 * var(--u));
   }
 
   .team__tags {

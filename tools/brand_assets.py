@@ -1,22 +1,22 @@
 """Regenerate the name-based brand images for a new client.
 
 Creates / overwrites:
-  public/favicon.ico                         browser tab icon (logo mark on brand blue)
-  public/og-cover.webp                       1200x630 social share image (name + tagline)
-  src/assets/images/footer/brand-cloud.webp  pixel cloud lettering shown in the footer sky
+  public/favicon.ico      browser tab icon (logo mark on brand blue)
+  public/og-cover.webp    1200x630 social share image (name + tagline)
+
+(The cloud lettering in the footer sky is drawn live from the brand name by
+src/components/footer/CloudWordmark.vue, so it needs no image.)
 
 Usage (from the project root, Python 3.10+ with Pillow installed: `pip install pillow`):
   python tools/brand_assets.py --name "Acme" --tagline "Websites and ads that work."
 
 Fonts: by default uses Windows fonts (Arial Black, Consolas). On macOS/Linux pass
 --heavy-font and --mono-font with paths to any bold sans and monospace .ttf files.
-After running, the footer already points at brand-cloud.webp, so no code change is needed.
 """
 import argparse
-import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BLUE, LIME, WHITE = '#0079E4', '#D7FF3F', '#FFFFFF'
@@ -71,57 +71,6 @@ def og_cover(out, name, tagline, heavy, mono):
     im.save(out, quality=90)
 
 
-def cloud_lettering(out, word, heavy, W=1400, H=821, S=2, seed=7):
-    """Pixel-art cloud letters (transparent), same size as the footer slot."""
-    random.seed(seed)
-    mask = Image.new('L', (W * S, H * S), 0)
-    d = ImageDraw.Draw(mask)
-    font = ImageFont.truetype(heavy, 300 * S)
-    track = 34 * S
-    widths = [d.textlength(ch, font=font) for ch in word]
-    total = sum(widths) + track * (len(word) - 1)
-    if total > W * S * 0.9:
-        k = (W * S * 0.9) / total
-        font = ImageFont.truetype(heavy, int(font.size * k))
-        track *= k
-        widths = [d.textlength(ch, font=font) for ch in word]
-        total = sum(widths) + track * (len(word) - 1)
-    bbox = d.textbbox((0, 0), word, font=font)
-    th = bbox[3] - bbox[1]
-    oy = int(H * S * 0.47 - th / 2) - bbox[1]
-    x = (W * S - total) / 2
-    for ch, w in zip(word, widths):
-        d.text((x, oy), ch, font=font, fill=255)
-        x += w + track
-    mask = mask.filter(ImageFilter.MinFilter(5))
-    px = mask.load()
-    img = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(img)
-
-    def puff(cx, cy, r):
-        dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(140, 185, 245, 255))
-        r2 = r * 0.82
-        dr.ellipse((cx - r2 - r * 0.12, cy - r2 - r * 0.2, cx + r2 - r * 0.12, cy + r2 - r * 0.2), fill=(205, 225, 252, 255))
-        r3 = r * 0.55
-        dr.ellipse((cx - r3 - r * 0.22, cy - r3 - r * 0.35, cx + r3 - r * 0.22, cy + r3 - r * 0.35), fill=(244, 247, 252, 255))
-
-    pts = []
-    for _ in range(16000):
-        px_, py_ = random.randrange(W * S), random.randrange(H * S)
-        if px[px_, py_] > 128:
-            pts.append((px_, py_))
-    for cx, cy in sorted(pts, key=lambda p: p[1]):
-        puff(cx, cy, random.uniform(7, 14) * S)
-    for _ in range(40):
-        puff(random.uniform(W * S * 0.03, W * S * 0.97), oy + th + bbox[1] + random.uniform(-10, 40) * S, random.uniform(8, 18) * S)
-    small = img.resize((W // 6, H // 6), Image.BOX)
-    a = small.getchannel('A').point(lambda v: 255 if v > 110 else 0)
-    small.putalpha(a)
-    small = small.quantize(12, method=Image.Quantize.FASTOCTREE).convert('RGBA')
-    small.putalpha(a)
-    small.resize((W, H), Image.NEAREST).save(out, quality=92)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--name', required=True, help='Brand name, e.g. "Acme"')
@@ -131,8 +80,7 @@ def main():
     a = ap.parse_args()
     favicon(ROOT / 'public/favicon.ico')
     og_cover(ROOT / 'public/og-cover.webp', a.name, a.tagline, a.heavy_font, a.mono_font)
-    cloud_lettering(ROOT / 'src/assets/images/footer/brand-cloud.webp', a.name.upper(), a.heavy_font)
-    print('Updated favicon.ico, og-cover.webp and footer/brand-cloud.webp for', a.name)
+    print('Updated favicon.ico and og-cover.webp for', a.name)
 
 
 if __name__ == '__main__':

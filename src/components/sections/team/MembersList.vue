@@ -24,7 +24,7 @@
       <span class="members__avatar">
         <img
           :src="member.image"
-          alt=""
+          :alt="member.role"
           width="320"
           height="320"
           loading="lazy"

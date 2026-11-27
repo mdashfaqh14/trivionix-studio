@@ -1,5 +1,7 @@
 # Trivionix Studio — website
 
+> **Proprietary — all rights reserved.** See [LICENSE](LICENSE). Not for copying, reuse or redistribution.
+
 A studio portfolio website with scroll animations, a project archive, case-study pages, a
 contact form that saves enquiries to a database, and a private admin panel to read them.
 
@@ -91,7 +93,7 @@ src/
   assets/
     styles/variables.css       ← Colours, fonts, cursors
     images/, icons/, fonts/    All media
-tools/brand_assets.py          Regenerates favicon, share image and footer cloud lettering
+tools/brand_assets.py          Regenerates favicon and share image
 assets-catalog.csv             Every media file: size, where it is used, whether it shows the brand
 my-projects/PROJECTS.md        Template for collecting a client's case studies
 ```
@@ -107,12 +109,12 @@ Archive (projects) → Process → Team → Why us → Contact (keyboard) → Fo
 |---|---|---|
 | 1 | Name, tagline, email, phone, legal details | `src/content/site.config.js` lines 10–33 ([§4](#4-business-details--one-file)) |
 | 2 | Browser tab title before the app loads | `index.html` line 2 (`<title>`) and `admin/index.html` line 9 |
-| 3 | Favicon, share image, footer cloud lettering | run `python tools/brand_assets.py --name "Client" --tagline "…"` ([§8](#8-images-video-and-animation)) |
+| 3 | Favicon and share image | run `python tools/brand_assets.py --name "Client" --tagline "…"` ([§8](#8-images-video-and-animation)); the footer cloud lettering updates by itself |
 | 4 | Logo mark | `src/components/ui/AppLogo.vue` lines 3–4 + the three logo SVGs in [§8](#8-images-video-and-animation) |
 | 5 | Colours | `src/assets/styles/variables.css` lines 7–57 ([§7](#7-colours-fonts-and-cursors)) |
 | 6 | Homepage text | [§5](#5-page-by-page-text-reference), section by section |
 | 7 | Case studies | `src/content/projects.data.js` + `src/seo/site.js` line 43 ([§6](#6-case-studies-projects)) |
-| 8 | Team roles and photos | `src/components/sections/team/members.js` |
+| 8 | Team members (names, photos) | `src/components/sections/team/members.js` ([§5 Team](#team--srccomponentssectionsteam)) |
 | 9 | Images that contain the brand name | the files marked **yes** in `assets-catalog.csv` ([§8](#8-images-video-and-animation)) |
 | 10 | Legal pages | fill the legal fields in step 1, then review [§10](#10-legal-pages) |
 
@@ -257,8 +259,16 @@ images (lines 53–60): the illustration and the big faint word behind it
 | `TeamSection.vue` : 6–7 | Heading | `Every skill you need,` / `under one roof.` |
 | `TeamSection.vue` : 10–11 | Paragraph | `Brand, product, code, AI video and paid media — specialists who plan together and ship together.` |
 | `TeamSection.vue` : 43 | Centre logo | `icons/team-logo.svg` |
-| `members.js` : 1–9 | Team photos | `images/team/avatar-1…9.webp` |
-| `members.js` : 13, 30, 47, 64, 81, 98, 115, 132, 149 | Roles | `Brand Strategist`, `Web Developer`, `Performance Marketer`, `UI/UX Designer`, `AI Content Producer`, `Project Lead`, `Campaign Manager`, `Product Designer`, `Social Content Manager` |
+| `members.js` : 1–2 | Team photos | `images/team/md-ashfaq.webp`, `images/team/claude-ai.webp` (400 × 400, shown in a circle) |
+| `members.js` : 17 / 34 | Names shown under the photos | `Md Ashfaq` / `Claude AI` |
+| `members.js` : 18 / 35 | Name-tag colour | `blue` / `orange` (styles in `src/assets/styles/tags.css`) |
+| `members.js` : 22–31 / 39–48 | Position and size (wide screens: `x, y, size, label`; smaller screens: `nx, ny, nsize, nlabel…`) | |
+| `arrows.data.js` : 30, 54 / 96, 132 / 150 | Light beams from the logo to each member (wide-screen beams / smaller-screen beams / `SHOWN` = which beams are drawn). A beam belongs to the member with the same name in its `role` field | |
+| `TeamSection.vue` : 97 | Order the portraits appear in during the entrance animation (line 104: which portrait gets the pulse ring) | |
+
+**Adding or renaming a member:** change the name in `members.js` **and** the matching `role:`
+in `arrows.data.js` (once in the wide list, once in the narrow list) and in `SHOWN` — the
+beam only appears when the names match. Put the photo in `src/assets/images/team/`.
 | `options.js` : 12–93 | Service tags (`text:`) | `Brand Strategy`, `UI/UX Design`, `Websites` … `…and more` |
 | `options.js` : 1–6 | Tag illustrations | `images/team/option-1…6.webp` |
 
@@ -300,10 +310,10 @@ images (lines 53–60): the illustration and the big faint word behind it
 
 | File : line | What | Current text |
 |---|---|---|
-| `Footer.vue` : 87–88 | Phone, email | from site.config (automatic) |
-| `Footer.vue` : 90 | Copyright | `© {year} {studioName}. All rights reserved.` (automatic) |
-| `Footer.vue` : 92–93 | Legal links | `Terms of Use`, `Privacy Policy` |
-| `Footer.vue` : 110 | Cloud lettering image | `images/footer/brand-cloud.webp` |
+| `Footer.vue` : 17–23 | Brand name written in pixel clouds (live, animated) | uses `SITE.brand` automatically — see below |
+| `Footer.vue` : 88–89 | Phone, email | from site.config (automatic) |
+| `Footer.vue` : 91 | Copyright | `© {year} {studioName}. All rights reserved.` (automatic) |
+| `Footer.vue` : 93–94 | Legal links | `Terms of Use`, `Privacy Policy` |
 | `scene.data.js` : 20 | Main cabin bubble | `Welcome to {brand}.` / `Pull up a chair by the fire.` |
 | `scene.data.js` : 29 | Cabin by the stream | `Good work is simple to use` / `and easy to grow.` |
 | `scene.data.js` : 38 | Cabin on the hill | `Made carefully, tested often` / `and built to last.` |
@@ -314,6 +324,34 @@ images (lines 53–60): the illustration and the big faint word behind it
 
 Lines 7–88 (`WIDE_SCENE`) are the desktop footer; lines 89–169 (`NARROW_SCENE`) repeat the
 same bubbles for the **mobile** layout (e.g. line 102) — change both.
+
+**Cloud wordmark** — `src/components/footer/CloudWordmark.vue` draws the brand name as
+pixel-art clouds on a canvas that covers the whole footer (no image), so it always matches
+`SITE.brand`. While the visitor scrolls down through the footer the name **bursts** — letter by
+letter, left to right — and its pieces settle into fluffy clouds floating above the village.
+Scrolling back up pulls them back together into the name. Moving the mouse over the clouds
+makes them ripple and tilt. It pauses while off-screen and shows the still name to visitors who
+turn off motion in their system settings.
+
+| File : line | Setting |
+|---|---|
+| `CloudWordmark.vue` : 30–40 | Props: `text`, `burst` (0 = name, 1 = clouds), `wordWidth`, `wordY`, `cloudBand`, `hoverStrength` (`0` = no hover effect) |
+| `CloudWordmark.vue` : 50 | `LETTER_STRETCH` — letter height (1.4 = 40% taller than the font) |
+| `CloudWordmark.vue` : 51–52 | Letter size; first letter is 1.24× taller |
+| `CloudWordmark.vue` : 53 | Font used to shape the letters |
+| `CloudWordmark.vue` : 55 | Cloud colours (white → sky-blue shadow) |
+| `CloudWordmark.vue` : 61–76 | Where the burst clouds settle and how big each is — desktop list, then phone list (`x` across the width, `y` from top to bottom of the cloud band, `s` = size) |
+| `CloudWordmark.vue` : 196–197 | The two small floating clouds above the word |
+| `CloudWordmark.vue` : 298 | Burst timing per pixel (left-to-right stagger) |
+| `CloudWordmark.vue` : 390 | Smoothing of the scroll value (higher = snappier, lower = softer) |
+| `CloudWordmark.vue` : 399 | How far the mouse "wind" reaches |
+| `CloudWordmark.vue` : 410 | How much the finished clouds drift |
+| `CloudWordmark.vue` : 426 | Strength of the outward "pop" during the burst |
+| `Footer.vue` : 20–21 | Word size and height in the sky (phone / desktop) |
+| `Footer.vue` : 125–133 | Cloud band: the strip of sky still visible at the bottom of the page, ending above the rooftops (line 130: rooftop height, phone / desktop) |
+| `Footer.vue` : 243–244 | When the burst happens: starts when the footer top reaches 15% of the screen, finishes at the bottom of the page |
+
+Names up to 14 characters are supported.
 
 ### Cookie banner — `src/components/notice/SiteNotice.vue`
 
@@ -405,7 +443,6 @@ with no code change.
 |---|---|---|
 | `public/favicon.ico` | Logo mark | `tools/brand_assets.py` |
 | `public/og-cover.webp` | Name + tagline (link previews) | `tools/brand_assets.py` |
-| `src/assets/images/footer/brand-cloud.webp` | Name as pixel clouds in the footer sky | `tools/brand_assets.py` |
 | `src/components/ui/AppLogo.vue` lines 3–4 | Header logo mark (three blocks forming a "T") | Edit the `rect` positions (11 × 10 grid) |
 | `src/assets/icons/archive/logo-pixel.svg` | Logo in the dark archive header | Same mark as SVG |
 | `src/assets/icons/team-logo.svg` | Logo tile in the team diagram | Same mark on a blue tile |
@@ -434,7 +471,7 @@ python tools/brand_assets.py --name "Client Name" --tagline "Their tagline."
 | `images/services/*.gif` | Floating service tiles | 200–370 px square |
 | `images/process/*-text.webp` | Faint stage words | 1440 × 504 |
 | `images/process/guardianship.webp` | Stage 4 illustration | 1254 × 1254 |
-| `images/team/avatar-1…9.webp` | Team photos | 320 × 320 |
+| `images/team/md-ashfaq.webp`, `claude-ai.webp` | Team photos | 400 × 400 |
 | `images/team/option-1…6.webp` | Service tag pictures | 192 × 108 |
 | `images/result/avatar-1…4.webp`, `card-bg.mp4/.webp` | Results card avatars and video | 74 × 74, 1080 × 1350 |
 | `images/why-us/process.mp4`, posters, `node-*`, `skill-*` | Why-us animations and icons | 960 × 960, 48 × 48, 18 × 18 |
@@ -514,8 +551,8 @@ contact form and admin panel run on the built-in server.
 4. Keep the admin port **8788** private (VPN, SSH tunnel, or a protected sub-domain).
 5. Set `TRUST_PROXY=1` if one proxy sits in front; keep `COOKIE_SECURE` on with HTTPS.
 
-`.github/workflows/deploy.yml` publishes a **static preview to GitHub Pages** on every push
-to `main` (line 39 sets the address path: `--base=/trivionix-studio/` — change it to your
+`.github/workflows/deploy.yml` can publish a **static preview to GitHub Pages** — it only runs
+when started by hand from the repository's **Actions** tab (pushing never publishes) (line 39 sets the address path: `--base=/trivionix-studio/` — change it to your
 repository name). GitHub Pages cannot run the server, so on that preview the contact form
 does not send.
 

@@ -1,9 +1,9 @@
 
 name: Deploy Trivionix to GitHub Pages
 
+# Manual only: run it from the repository's Actions tab when you want a public static preview.
+# (Pushing never publishes anything. On a free GitHub plan, Pages needs a public repository.)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

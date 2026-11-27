@@ -13,14 +13,15 @@
         alt=""
         @load="onSceneLoad"
       />
-      <img
-        ref="cloudRef"
-        class="footer__cloud"
-        :src="cloudImg"
-        :alt="SITE.brand"
-        loading="lazy"
-        decoding="async"
-      />
+      <div ref="cloudRef" class="footer__cloud">
+        <CloudWordmark
+          :text="SITE.brand"
+          :burst="cloudBurst"
+          :word-width="isNarrow ? 0.83 : 0.67"
+          :word-y="isNarrow ? 0.24 : 0.23"
+          :cloud-band="cloudBand"
+        />
+      </div>
       <img
         class="footer__moon"
         :src="moonImg"
@@ -107,7 +108,7 @@ import { prefersReducedMotion } from '@/composables/useReducedMotion';
 import { WIDE_SCENE, NARROW_SCENE } from './scene.data.js';
 
 import { SITE } from '@/content/site.config.js';
-import cloudImg from '@/assets/images/footer/brand-cloud.webp';
+import CloudWordmark from './CloudWordmark.vue';
 import moonImg from '@/assets/images/footer/moon.webp';
 import mailIcon from '@/assets/images/footer/mail-icon.webp';
 
@@ -116,6 +117,20 @@ const props = defineProps({
 });
 
 const cloudRef = ref(null);
+// 0 = brand name in the sky, 1 = burst into clouds over the village (follows the scroll)
+const cloudBurst = ref(0);
+// Where the burst clouds settle: the strip of sky still on screen when the page is
+// scrolled to the very bottom, ending just above the village rooftops.
+const cloudBand = ref([0.15, 0.55]);
+function updateCloudBand() {
+  const el = footerRef.value;
+  if (!el) return;
+  const h = el.offsetHeight || 1;
+  const hidden = Math.max(0, h - window.innerHeight) / h; // part of the footer above the screen at the bottom
+  const roofs = isNarrow.value ? 0.5 : 0.56;
+  const top = Math.min(roofs - 0.12, hidden + 0.05);
+  cloudBand.value = [top, roofs];
+}
 const activeSpot = ref(null);
 const storySpot = ref(null);
 const mailReady = ref(false);
@@ -221,19 +236,20 @@ const footerRef = useScrollScene((root) => {
   if (props.barOnly) return;
   const reduced = prefersReducedMotion();
 
-  if (!reduced && cloudRef.value) {
-    gsap.to(cloudRef.value, {
-      yPercent: 9,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: root,
-        start: 'top bottom',
-        end: 'bottom bottom',
-        scrub: 1,
-        invalidateOnRefresh: true,
+  // Scrolling down past the name bursts it into clouds; scrolling back up regroups it.
+  if (!reduced) {
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top 15%',
+      end: 'bottom bottom',
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        cloudBurst.value = self.progress;
       },
+      onRefresh: updateCloudBand,
     });
   }
+  updateCloudBand();
 
   const syncStory = () => {
     const atEnd = root.getBoundingClientRect().bottom <= window.innerHeight + 8;
@@ -291,12 +307,11 @@ const footerRef = useScrollScene((root) => {
 .footer__cloud {
   position: absolute;
   z-index: 2;
-  left: 50%;
-  top: calc(19 * var(--u));
-  width: calc(1426 * var(--u));
-  transform: translateX(-50%);
-  will-change: transform;
-  pointer-events: none;
+  /* covers the whole footer: the name sits in the sky, its clouds settle above the village */
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .footer__moon {
@@ -526,10 +541,6 @@ const footerRef = useScrollScene((root) => {
     pointer-events: none;
   }
 
-  .footer__cloud {
-    top: calc(131 * var(--u));
-    width: calc(358 * var(--u));
-  }
 
   .footer__moon {
     left: calc(75.845 * var(--u));
