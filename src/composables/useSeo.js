@@ -4,8 +4,10 @@ import { DEFAULT_SEO, ROUTE_SEO, SITE_NAME } from '@/seo/site.js';
 
 const override = ref(null);
 
+// Includes the base path (e.g. /trivionix-studio/ on GitHub Pages) so share images
+// and canonical links point inside the site, not at the domain root.
 const siteUrl = () =>
-  (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
+  (import.meta.env.VITE_SITE_URL || window.location.origin + import.meta.env.BASE_URL).replace(/\/$/, '');
 
 function tag(key, attr) {
   const selector = `meta[${attr}="${key}"]`;

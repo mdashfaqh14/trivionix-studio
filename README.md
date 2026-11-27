@@ -551,8 +551,8 @@ contact form and admin panel run on the built-in server.
 4. Keep the admin port **8788** private (VPN, SSH tunnel, or a protected sub-domain).
 5. Set `TRUST_PROXY=1` if one proxy sits in front; keep `COOKIE_SECURE` on with HTTPS.
 
-`.github/workflows/deploy.yml` can publish a **static preview to GitHub Pages** — it only runs
-when started by hand from the repository's **Actions** tab (pushing never publishes) (line 39 sets the address path: `--base=/trivionix-studio/` — change it to your
+`.github/workflows/deploy.yml` publishes a **static preview to GitHub Pages** on every push to
+`main` (repo **Settings → Pages → Source** must be set to **GitHub Actions**) (line 39 sets the address path: `--base=/trivionix-studio/` — change it to your
 repository name). GitHub Pages cannot run the server, so on that preview the contact form
 does not send.
 

@@ -1,9 +1,11 @@
 
 name: Deploy Trivionix to GitHub Pages
 
-# Manual only: run it from the repository's Actions tab when you want a public static preview.
-# (Pushing never publishes anything. On a free GitHub plan, Pages needs a public repository.)
+# Builds the site and publishes it to GitHub Pages on every push to main
+# (or by hand from the Actions tab). Repo Settings → Pages → Source must be "GitHub Actions".
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +39,11 @@ jobs:
 
       - name: Build Trivionix
         run: npx vite build --base=/trivionix-studio/
+
+      # GitHub Pages has no server routing: serve the app for any unknown path,
+      # so direct links like /project/kalk-studio work when opened or refreshed.
+      - name: Fallback page for direct links
+        run: cp dist/index.html dist/404.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
