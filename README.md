@@ -486,6 +486,23 @@ Footer hotspot positions (which cabin glows, where the bubble appears) are in
 
 ## 9. Contact form, admin panel and server
 
+The form sends messages one of two ways, picked automatically (`src/api/contact.js`):
+
+| Hosting | How messages arrive | Setup |
+|---|---|---|
+| **GitHub Pages / any static host** | Emailed to you by **Web3Forms** (free) | Put your access key in `src/content/site.config.js` line 23 (`web3formsKey`) |
+| **Own Node server** (`npm start`) | Stored in the database and shown in the admin panel | Set `VITE_CONTACT_ENDPOINT=/api/contact` (see `.env.example`) — this takes priority over Web3Forms |
+
+With neither configured, the form tells the visitor it is not connected yet and shows the
+studio email — it never pretends a message was sent.
+
+**Web3Forms key:** create it at https://web3forms.com (enter the email that should receive
+enquiries). The key is meant to be public, so it is fine in the code. Messages arrive with
+the subject `New enquiry: <project type> — <brand>`; replying answers the visitor directly.
+The hidden "Leave this field empty" field is passed to Web3Forms as its bot check.
+
+### Own server and admin panel
+
 **How it works:** the form posts to `/api/contact` → the server checks it (required fields,
 spam filters, rate limit) → saves it in `data/leads.sqlite` → it appears in the admin panel.
 Email notifications are not built in.

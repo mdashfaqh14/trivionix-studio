@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-async function loadWith(endpoint) {
+async function loadWith(endpoint, web3formsKey = '') {
   vi.resetModules();
   vi.stubEnv('VITE_CONTACT_ENDPOINT', endpoint);
+  vi.stubEnv('VITE_WEB3FORMS_KEY', web3formsKey);
   return import('./contact.js');
 }
 
@@ -99,5 +100,58 @@ describe('submitContact', () => {
     });
 
     await expect(submitContact(VALUES)).resolves.toMatchObject({ ok: false });
+  });
+});
+
+describe('submitContact via Web3Forms (static hosting)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends to Web3Forms with the key when no server endpoint is set', async () => {
+    const { submitContact, hasContactEndpoint, fetchContactTicket } = await loadWith('', 'test-key');
+    fetch.mockResolvedValue(jsonResponse({ success: true }));
+
+    expect(hasContactEndpoint()).toBe(true);
+    await expect(fetchContactTicket()).resolves.toBe('');
+    await expect(submitContact(VALUES, { page: '/about', website: '' })).resolves.toEqual({ ok: true });
+
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe('https://api.web3forms.com/submit');
+    const body = JSON.parse(init.body);
+    expect(body).toMatchObject({
+      access_key: 'test-key',
+      name: VALUES.name,
+      email: VALUES.email,
+      message: VALUES.details,
+      'Project type': VALUES.projectType,
+      'Sent from page': '/about',
+      botcheck: '',
+    });
+  });
+
+  it('passes the hidden bot-trap value on as Web3Forms botcheck', async () => {
+    const { submitContact } = await loadWith('', 'test-key');
+    fetch.mockResolvedValue(jsonResponse({ success: true }));
+    await submitContact(VALUES, { website: 'spam' });
+    expect(JSON.parse(fetch.mock.calls[0][1].body).botcheck).toBe('spam');
+  });
+
+  it('reports a failure when Web3Forms says it did not send', async () => {
+    const { submitContact } = await loadWith('', 'test-key');
+    fetch.mockResolvedValue(jsonResponse({ success: false, message: 'Invalid key' }, false));
+    await expect(submitContact(VALUES)).resolves.toMatchObject({ ok: false });
+  });
+
+  it('prefers the own server when both are configured', async () => {
+    const { submitContact } = await loadWith('/api/contact', 'test-key');
+    fetch.mockResolvedValue(jsonResponse({ ok: true }));
+    await submitContact(VALUES);
+    expect(fetch.mock.calls[0][0]).toBe('/api/contact');
   });
 });

@@ -105,18 +105,13 @@ describe('submitting', () => {
     expect(Object.values(states.value).every((s) => s === 'error')).toBe(true);
   });
 
-  it('reaches the success state with no endpoint configured', async () => {
-    vi.useFakeTimers();
+  it('does not pretend to send when no endpoint is configured', async () => {
+    submitContact.mockResolvedValue({ ok: false, error: 'The contact form is not connected yet.' });
     mounted = mountComposable();
-    const { submit, status } = mounted.api;
     fill(mounted.api);
 
-    await expect(submit()).resolves.toBe('sent');
-    expect(status.value).toBe('submitting');
-    expect(submitContact).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(1200);
-    expect(status.value).toBe('success');
+    await expect(mounted.api.submit()).resolves.toBe('failed');
+    expect(mounted.api.status.value).not.toBe('success');
   });
 
   it('sends to the endpoint when there is one', async () => {

@@ -17,6 +17,11 @@ export const SITE = {
   phone: '+1 (569) 010-2026',
   address: null,
 
+  // Contact form on static hosting (GitHub Pages): free key from https://web3forms.com
+  // Enquiries are emailed to the address you registered the key with.
+  // Leave null to use the built-in server instead (npm start + admin panel).
+  web3formsKey: 'a5521e2b-13e2-4252-93b8-95a8a682df15',
+
   // TODO: legal details (required before publishing the legal pages)
   siteUrl: null, // e.g. 'https://trivionix.com'
   legalEntity: null, // e.g. 'Trivionix Studio LLC'
@@ -27,7 +32,7 @@ export const SITE = {
 
   // TODO: privacy details — list only services you actually use
   dataProcessors: null, // e.g. 'Google Workspace, Stripe'
-  formServices: null, // CRM / form / booking tools, if any
+  formServices: 'Web3Forms (delivers contact-form messages to us by email)', // CRM / form / booking tools, if any
   analytics: null, // e.g. 'Plausible' or 'no third-party analytics cookies are used'
   adTracking: null, // e.g. 'none'
   retention: null, // e.g. '24 months'

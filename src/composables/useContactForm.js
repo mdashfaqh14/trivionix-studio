@@ -20,7 +20,6 @@ const EMPTY_VALUES = {
 
 const RESET_AFTER = 4000;
 const SUCCESS_HOLD_MS = 1200;
-const FAKE_SEND = 1100;
 const MIN_SEND_MS = 700;
 
 export function useContactForm() {
@@ -142,11 +141,8 @@ export function useContactForm() {
     status.value = 'submitting';
     const startedAt = Date.now();
 
-    if (!hasContactEndpoint()) {
-      resolveTimer = setTimeout(succeed, FAKE_SEND);
-      return 'sent';
-    }
-
+    // No server and no Web3Forms key: submitContact reports that the form is not
+    // connected (with the studio email), instead of pretending the message was sent.
     await prepare();
     const result = await submitContact(
       { ...values },
